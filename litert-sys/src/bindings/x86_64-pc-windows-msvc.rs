@@ -420,49 +420,34 @@ impl Default for LiteRtAny {
 #[repr(C)]
 #[derive(Debug, Default, Copy, Clone)]
 pub struct LiteRtLayout {
-    pub _bitfield_align_1: [u8; 0],
-    pub _bitfield_1: __BindgenBitfieldUnit<[u8; 1usize]>,
+    // The DLL is built with MSVC, whose layout of this struct differs from the one of the other
+    // platforms (see litert_layout.h): `unsigned int rank : 7` takes a 4-byte unit and
+    // `bool has_strides : 1` starts a new unit at offset 4, so `dimensions` is at offset 8.
+    _rank_unit: u32,
+    _has_strides_unit: u8,
+    _padding: [u8; 3],
     pub dimensions: [i32; 8usize],
     pub strides: [u32; 8usize],
 }
+const _: () = assert!(::std::mem::size_of::<LiteRtLayout>() == 72);
+const _: () = assert!(::std::mem::offset_of!(LiteRtLayout, dimensions) == 8);
+const _: () = assert!(::std::mem::offset_of!(LiteRtLayout, strides) == 40);
 impl LiteRtLayout {
     #[inline]
     pub fn rank(&self) -> ::std::os::raw::c_uint {
-        unsafe { ::std::mem::transmute(self._bitfield_1.get(0usize, 7u8) as u32) }
+        self._rank_unit & 0x7f
     }
     #[inline]
     pub fn set_rank(&mut self, val: ::std::os::raw::c_uint) {
-        unsafe {
-            let val: u32 = ::std::mem::transmute(val);
-            self._bitfield_1.set(0usize, 7u8, val as u64)
-        }
+        self._rank_unit = (self._rank_unit & !0x7f) | (val & 0x7f);
     }
     #[inline]
     pub fn has_strides(&self) -> bool {
-        unsafe { ::std::mem::transmute(self._bitfield_1.get(7usize, 1u8) as u8) }
+        self._has_strides_unit & 1 != 0
     }
     #[inline]
     pub fn set_has_strides(&mut self, val: bool) {
-        unsafe {
-            let val: u8 = ::std::mem::transmute(val);
-            self._bitfield_1.set(7usize, 1u8, val as u64)
-        }
-    }
-    #[inline]
-    pub fn new_bitfield_1(
-        rank: ::std::os::raw::c_uint,
-        has_strides: bool,
-    ) -> __BindgenBitfieldUnit<[u8; 1usize]> {
-        let mut __bindgen_bitfield_unit: __BindgenBitfieldUnit<[u8; 1usize]> = Default::default();
-        __bindgen_bitfield_unit.set(0usize, 7u8, {
-            let rank: u32 = unsafe { ::std::mem::transmute(rank) };
-            rank as u64
-        });
-        __bindgen_bitfield_unit.set(7usize, 1u8, {
-            let has_strides: u8 = unsafe { ::std::mem::transmute(has_strides) };
-            has_strides as u64
-        });
-        __bindgen_bitfield_unit
+        self._has_strides_unit = (self._has_strides_unit & !1) | u8::from(val);
     }
 }
 extern "C" {
