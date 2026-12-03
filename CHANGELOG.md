@@ -6,6 +6,18 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.1-cbl.1] — Windows bindings with the MSVC layout (fork: ldoguin/litert-rs)
+
+This is the `cbl-0.2.1` branch: upstream 0.2.1 plus the changes below, nothing else. It is what
+[nu_plugin_cblite](https://github.com/ldoguin/nu_plugin_cblite) builds against.
+
+- `litert-sys`: the Windows bindings use the MSVC layout of `LiteRtLayout`. The prebuilt `libLiteRt.dll`
+  is built with MSVC, where the bit-fields of the struct that holds the shape of a tensor are packed
+  differently than with GCC and Clang, so bindings generated on the `windows-gnu` target read the wrong
+  shapes (the same problem as google-ai-edge/LiteRT#7459, closed on the C side).
+- `litert-sys`: pre-generated bindings for `x86_64-pc-windows-gnu` with that layout; the build script
+  downloads the same Windows files for that target as for `windows-msvc`.
+
 ## [0.2.1] — Multimodal vision + streaming fixes
 
 - **Vision inference** via `Conversation::send_raw_stream` with image file
